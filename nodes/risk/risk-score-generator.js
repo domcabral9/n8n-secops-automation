@@ -173,7 +173,7 @@ const impact_level = impactBand ? impactBand.id : UNDETERMINED;
 const recommendation = classificationBand ? classificationBand.id : MANUAL_REVIEW;
 const calculation_error = classificationBand
   ? ''
-  : `Score final fora de qualquer faixa de classificação (valor calculado: ${risk_score}) - o cálculo precisa ser revisado antes de qualquer decisão.`;
+  : `O score final ficou fora de todas as faixas de classificação (valor calculado: ${Number.isFinite(risk_score) ? risk_score : 'inválido'}). O cálculo precisa ser revisado antes de qualquer decisão de homologação.`;
 
 let risk_level;
 switch (recommendation) {
@@ -205,10 +205,13 @@ function checkCriticalityMismatch(raw, normalized) {
   const hasIntegrations = (raw.app_integrations || '').trim().toLowerCase().startsWith('sim');
 
   if (crit === 'baixa' && (personalDataSensitive || hasIntegrations)) {
-    return 'Criticidade declarada como Baixa, mas o software trata dados sensíveis e/ou integra com outros sistemas - revisar classificação.';
+    const motivos = [];
+    if (personalDataSensitive) motivos.push('trata dados pessoais sensíveis');
+    if (hasIntegrations) motivos.push('possui integração com outros sistemas da empresa');
+    return `A criticidade foi declarada como Baixa, mas o software ${motivos.join(' e ')}. Recomenda-se que o analista revise a criticidade declarada.`;
   }
   if (crit === 'crítica' && isStandalone && !hasIntegrations && !normalized.personal_data) {
-    return 'Criticidade declarada como Crítica, mas o software é standalone, sem integrações nem dados pessoais - revisar classificação.';
+    return 'A criticidade foi declarada como Crítica, mas o software é standalone (instalação local, sem login), sem integrações e sem tratamento de dados pessoais. Recomenda-se que o analista revise a criticidade declarada.';
   }
   return '';
 }
