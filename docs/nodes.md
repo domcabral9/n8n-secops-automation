@@ -76,17 +76,28 @@ do `computeTopRiskFactors` do [`morpheus-beta`](https://github.com/domcabral9/mo
 (`opinion-methodology.util.ts`). Monta também a seção "Respostas Completas" a partir de
 `full_answers_json` (gerado pelo Apps Script), garantindo que nenhuma resposta coletada fica de fora do
 parecer. A criticidade entra no ranking como qualquer outro critério: sendo o de maior peso, é ela que
-costuma aparecer primeiro em "Principais fatores" quando o software é Alto/Crítico.
+costuma aparecer primeiro em "Principais fatores" quando o software é Alto/Crítico. Quando aparece ali, o
+texto explica por que pesa (maior peso do modelo, 3,0, dimensão Impacto) e quanto do risco calculado ela
+representa naquela submissão.
+
+Todo texto que chega ao Doc segue o registro de documento técnico formal: frases completas, sem quebra
+de linha solta no início ou no fim do campo, e a mesma terminologia da seção "Metodologia de Avaliação
+Técnica" do template (ex.: "controle de acesso por papéis (RBAC)", "trilhas de auditoria (logs)").
 
 **Entrada**: a saída de "Gerador de Score".
 
 **Saída**: o item original, mais os campos que preenchem o parecer formal no Google Docs, seção a
 seção: `risk_score`, `risk_level`, `recommendation`, `probability_score`/`probability_level`,
-`impact_score`/`impact_level`, `principais_fatores`, listas prontas `pontos_positivos_texto`,
-`pontos_atencao_texto`, `riscos_criticos_texto`, `nao_aplicaveis_texto` e `avisos_texto` ("Nenhum."
-quando vazias), `recomendacao_texto`, `aviso_insumo`, e respostas do formulário já formatadas
-(`integracoes_texto`, `dados_protegidos_texto`, `hospedagem_texto`, `controle_perfis_texto`, "Não
-informado" quando vazias). `analysis_status` sai sempre como "Aguardando revisão do analista": o
+`impact_score`/`impact_level`, `principais_fatores` (lista com os até 2 fatores de maior contribuição),
+listas prontas `pontos_positivos_texto`, `pontos_atencao_texto`, `riscos_criticos_texto`,
+`nao_aplicaveis_texto` e `avisos_texto` (cada uma com uma frase própria quando vazia, ex.: "Nenhum
+risco crítico foi identificado."), `recomendacao_texto` (uma frase por classificação, sempre
+apresentada como classificação sugerida e com a decisão atribuída ao analista; `Revisão Manual
+Necessária` ou qualquer valor desconhecido gera texto sem classificação sugerida), `aviso_insumo`, e
+respostas do formulário já formatadas (`integracoes_texto` no formato "Sim, via API. Sistemas
+integrados: ...", `dados_protegidos_texto`, `hospedagem_texto`, `controle_perfis_texto`, "Não
+informado" quando vazias). `avisos_texto` reúne erro de cálculo, sinal de revisão de criticidade
+declarada e criticidade não informada. `analysis_status` sai sempre como "Aguardando revisão do analista": o
 parecer é insumo, a decisão é humana. `calculation_error` fica vazio quando o cálculo está ok.
 `technical_opinion` continua sendo gerado como saída interna do motor (é o texto dos exemplos do
 README), mas não vai mais pro Doc.
