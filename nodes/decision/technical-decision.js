@@ -158,7 +158,18 @@ ranked.forEach((c) => {
 });
 
 const topRiscos = ranked.filter((c) => c.applicable && !c.positive).slice(0, 2);
-const principaisFatoresItens = topRiscos.map((c) => c.factorText || c.negativeText);
+// Fora a criticidade (que tem texto estendido proprio), o item em "Principais
+// fatores" ganha a parcela do risco que ele representa - assim nao repete, com
+// as mesmas palavras, a frase que aparece em "Pontos de atenção" ou "Riscos
+// críticos".
+function factorTextWithShare(c) {
+  if (c.factorText) return c.factorText;
+  const share = shareOfRisk(c.contribution);
+  return share === null
+    ? c.negativeText
+    : `${c.negativeText} Nesta avaliação, esse critério responde por ${share}% do risco calculado.`;
+}
+const principaisFatoresItens = topRiscos.map(factorTextWithShare);
 
 /**
  * Todas as respostas do formulário, agrupadas por seção (gerado pelo
@@ -203,9 +214,11 @@ function answerOr(value) {
 }
 
 const avisos = [];
+const missingFields = Array.isArray(analysis.missing_fields) ? analysis.missing_fields : [];
+if (analysis.missing_fields_warning) avisos.push(analysis.missing_fields_warning);
 if (analysis.calculation_error) avisos.push(analysis.calculation_error);
 if (analysis.criticality_review_flag) avisos.push(analysis.criticality_review_flag);
-if (!criticalityKnown) {
+if (!criticalityKnown && !missingFields.includes('app_criticality')) {
   avisos.push('A criticidade do software para a operação não foi informada no formulário. O analista deve confirmá-la antes da assinatura, pois ela é o critério de maior peso do modelo.');
 }
 

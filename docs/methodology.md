@@ -142,6 +142,14 @@ explícita pedindo revisão do cálculo antes de qualquer decisão. Antes dessa 
 O script de validação força esse caminho injetando `NaN` no cálculo e confere que os 512 perfis caem
 em Revisão Manual Necessária.
 
+O mesmo vale para **campo obrigatório ausente**. Se criticidade, hospedagem, exposição à internet,
+dados pessoais, MFA, SSO, RBAC ou auditoria chegarem vazios (ou a criticidade vier fora das 4 opções
+conhecidas), o motor não assume um valor padrão para classificar: a classificação vira Revisão Manual
+Necessária e o parecer lista, na seção "Avisos", quais respostas faltaram. O score ainda é calculado e
+exibido, só como indicativo. O caso mais provável é uma pergunta do Forms editada que o Apps Script
+deixa de reconhecer pelo ID; o `mapping_status` sinaliza o problema na planilha, e o motor garante que
+ele nunca vire uma aprovação.
+
 ## Validação automática
 
 `node scripts/validate-matrix.mjs` roda no CI em todo PR (`.github/workflows/style-check.yml`) e sai
@@ -156,35 +164,18 @@ com erro se alguma propriedade bloqueante quebrar:
 | `Não sei informar` dá o mesmo resultado que `Não` | OK |
 | Score não finito sempre cai em Revisão Manual Necessária | OK |
 | Casos de borda da tabela acima dão o resultado documentado | OK |
-| Campo obrigatório ausente cai em fail-closed | Violada (achado conhecido) |
-| Campo obrigatório ausente nunca sai Homologado | Violada (achado conhecido) |
+| Campo obrigatório ausente cai em fail-closed | OK |
+| Campo obrigatório ausente nunca sai Homologado | OK |
 
 Distribuição atual sobre os 512 perfis distintos: 131 Homologado (25.6%), 85 Homologado com
 Ressalvas (16.6%), 296 Não Homologado (57.8%).
 
 ### Achados conhecidos
 
-**Campo ausente é classificado normalmente.** O fail-closed do motor cobre só score não finito. Um
-campo obrigatório vazio ou ausente é convertido num valor padrão e o perfil segue para uma faixa
-comum, inclusive Homologado:
-
-| Campo ausente | Tratado como |
-|---|---|
-| Criticidade | risco 3 fixo (entre Média e Alta) |
-| Hospedagem | hospedagem não standalone |
-| Exposição à internet | `Não` (sem exposição) |
-| Dados pessoais | `Não` (sem dados pessoais) |
-| MFA, SSO, RBAC, auditoria | `Não` (controle ausente) |
-
-Para os controles e para a hospedagem o padrão é conservador. Para exposição e dados pessoais ele é
-o mais favorável possível: um formulário que perdeu essas respostas é tratado como um software
-interno sem dado pessoal. Na prática, o `mapping_status` do Apps Script já sinaliza quando o
-mapeamento de perguntas do formulário sai do lugar, então o caminho mais provável até aqui é coberto
-fora do motor. Ainda assim, a correção no próprio motor (tratar campo obrigatório
-ausente como fail-closed) é uma decisão em aberto e fica fora do escopo deste documento. Até lá, as duas propriedades
-estão listadas em `KNOWN_ISSUES` no script: aparecem como violadas na saída sem derrubar o CI, e
-`--strict` as transforma em falha. Quando o motor for corrigido, o script avisa para retirar as
-entradas da lista.
+O script mantém uma lista `KNOWN_ISSUES` para propriedades violadas de propósito ou por decisão
+pendente: elas aparecem como violadas na saída sem derrubar o CI, e `--strict` as transforma em falha.
+A lista está vazia: o único achado registrado até aqui (campo obrigatório ausente classificado com um
+valor padrão, inclusive como Homologado) foi corrigido no motor, ver "Falha fechada" acima.
 
 **Standalone concentra o peso na criticidade.** Ao excluir MFA, SSO, RBAC e auditoria, o peso relativo
 da criticidade sobe. Um software standalone Crítico sem exposição e sem dados pessoais sai Não

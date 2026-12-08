@@ -129,6 +129,9 @@ nenhum node consumia.
 
 **Falha fechada no cálculo**: se o Gerador de Score não conseguir encaixar o score final em nenhuma
 faixa (por exemplo, `NaN` vindo de um dado quebrado), a classificação vira `Revisão Manual Necessária`
-e o parecer avisa explicitamente, em vez de cair na faixa mais favorável. A Decisão Técnica trata cada
+e o parecer avisa explicitamente, em vez de cair na faixa mais favorável. O mesmo acontece quando um
+campo obrigatório do motor chega vazio (ou a criticidade vem fora das 4 opções): o Gerador de Score
+devolve `missing_fields` e `missing_fields_warning`, e a Decisão Técnica coloca o aviso na seção
+"Avisos" do parecer. A Decisão Técnica trata cada
 classificação com um caso explícito: uma classificação desconhecida gera texto pedindo revisão manual,
 nunca texto de aprovação.

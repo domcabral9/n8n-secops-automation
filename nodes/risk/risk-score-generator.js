@@ -46,6 +46,32 @@ function criticalityRisk(value) {
   }
 }
 
+// Campos obrigatorios do motor: se qualquer um chegar ausente ou vazio (ex.:
+// pergunta do Forms editada e o Apps Script deixou de reconhecer o ID), o
+// motor nao "chuta" um valor e classifica normalmente - a submissao vai pra
+// revisao manual (falha fechada), e o parecer lista o que faltou. Criticidade
+// fora das 4 opcoes conhecidas tambem conta como ausente.
+const REQUIRED_FIELDS = {
+  app_criticality: 'Criticidade do software para a operação',
+  infra_hosting: 'Hospedagem',
+  infra_internet_exposed: 'Exposição à internet',
+  data_personal_data: 'Tratamento de dados pessoais',
+  sec_mfa: 'Autenticação multifator (MFA)',
+  sec_sso: 'Autenticação centralizada (SSO)',
+  sec_role_based_access: 'Controle de perfis e permissões (RBAC)',
+  sec_audit_logging: 'Logs de acesso ou auditoria'
+};
+const KNOWN_CRITICALITIES = ['baixa', 'média', 'alta', 'crítica'];
+
+function isMissing(field) {
+  const value = raw[field];
+  if (typeof value !== 'string' || value.trim() === '') return true;
+  if (field === 'app_criticality') return !KNOWN_CRITICALITIES.includes(value.trim().toLowerCase());
+  return false;
+}
+
+const missing_fields = Object.keys(REQUIRED_FIELDS).filter(isMissing);
+
 const normalized = {
   app_name: raw.app_name || 'Não informado',
   criticality: raw.app_criticality || 'Não informado',
@@ -170,7 +196,10 @@ const classificationBand = findLevel(CLASSIFICATIONS, risk_score);
 
 const probability_level = probabilityBand ? probabilityBand.id : UNDETERMINED;
 const impact_level = impactBand ? impactBand.id : UNDETERMINED;
-const recommendation = classificationBand ? classificationBand.id : MANUAL_REVIEW;
+const recommendation = classificationBand && missing_fields.length === 0 ? classificationBand.id : MANUAL_REVIEW;
+const missing_fields_warning = missing_fields.length === 0
+  ? ''
+  : `O formulário chegou sem resposta válida para: ${missing_fields.map((f) => REQUIRED_FIELDS[f]).join('; ')}. Sem esses dados o modelo não sugere classificação, e o score exibido é apenas indicativo. O analista deve obter as respostas e conduzir a avaliação.`;
 const calculation_error = classificationBand
   ? ''
   : `O score final ficou fora de todas as faixas de classificação (valor calculado: ${Number.isFinite(risk_score) ? risk_score : 'inválido'}). O cálculo precisa ser revisado antes de qualquer decisão de homologação.`;
@@ -240,7 +269,9 @@ return [{
     impact_score,
     impact_level,
     criticality_review_flag,
-    calculation_error
+    calculation_error,
+    missing_fields,
+    missing_fields_warning
   },
 
   debug_score
