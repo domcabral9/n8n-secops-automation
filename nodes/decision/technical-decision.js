@@ -18,6 +18,14 @@ const criteriaByKey = {};
   criteriaByKey[c.key] = c;
 });
 
+// Sem o dado de criticidade, assume risco maximo (falha fechada), igual ao
+// fallback do proprio Gerador de Score pra dado ausente.
+const criticalityRisk = criteriaByKey.criticality ? criteriaByKey.criticality.risk : 5;
+const criticalityKnown = ['baixa', 'média', 'alta', 'crítica'].includes((normalized.criticality || '').toLowerCase());
+const criticalityText = criticalityKnown
+  ? `Criticidade declarada como ${normalized.criticality} para a operação`
+  : 'Criticidade para a operação não informada no formulário (tratada como risco moderado-alto)';
+
 /**
  * Cada critério com sua contribuição real pro score final (peso × risco
  * individual, já calculados pelo Gerador de Score) - usado pra ranquear os
@@ -26,6 +34,16 @@ const criteriaByKey = {};
  * reduz risco (ex.: MFA presente, exposição ausente).
  */
 const CRITERIA = [
+  {
+    // Criterio de maior peso do modelo - precisa entrar no ranking, senao um
+    // software Critico nunca teria a criticidade citada entre os fatores
+    // principais, mesmo sendo o que mais pesou no score.
+    key: 'criticality',
+    positive: criticalityRisk === 0,
+    positiveText: `${criticalityText}.`,
+    negativeText: `${criticalityText}, o critério de maior peso do modelo.`,
+    critical: criticalityRisk >= 4
+  },
   {
     key: 'mfa',
     positive: normalized.mfa,
@@ -133,7 +151,7 @@ Modelo de hospedagem: ${normalized.hosting}
 
 Score final (0-5, maior = mais seguro): ${analysis.risk_score}
 Classificação: ${analysis.recommendation}
-${analysis.criticality_review_flag ? `\n⚠ Revisar criticidade declarada: ${analysis.criticality_review_flag}\n` : ''}
+${analysis.calculation_error ? `\n⚠ ${analysis.calculation_error}\n` : ''}${analysis.criticality_review_flag ? `\n⚠ Revisar criticidade declarada: ${analysis.criticality_review_flag}\n` : ''}
 Probabilidade de ocorrência: ${analysis.probability_level} (${analysis.probability_score})
 Impacto potencial: ${analysis.impact_level} (${analysis.impact_score})
 
@@ -182,8 +200,14 @@ switch (analysis.recommendation) {
     parecer += 'A aplicação pode ser homologada mediante avaliação complementar e aceite dos riscos identificados.';
     break;
 
-  default:
+  case 'Homologado':
     parecer += 'A aplicação atende aos critérios mínimos de segurança e pode ser homologada para uso.';
+    break;
+
+  // Falha fechada: classificacao desconhecida/ausente nunca vira texto de
+  // aprovacao por padrao.
+  default:
+    parecer += 'Não foi possível determinar uma recomendação automática para esta submissão. A avaliação deve ser feita manualmente pelo analista responsável.';
 }
 
 parecer += `
@@ -207,5 +231,6 @@ return [{
   probability_level: analysis.probability_level,
   impact_score: analysis.impact_score,
   impact_level: analysis.impact_level,
-  criticality_review_flag: analysis.criticality_review_flag
+  criticality_review_flag: analysis.criticality_review_flag,
+  calculation_error: analysis.calculation_error
 }];

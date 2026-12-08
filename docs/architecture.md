@@ -19,6 +19,12 @@ flowchart TD
     L --> M[Registrar Link do Parecer<br/>Google Sheets - appendOrUpdate]
     M -->|parecer_doc_url| C
 
+    K -.->|erro| N[Registrar Erro<br/>Google Sheets - update]
+    L -.->|erro| N
+    M -.->|erro| N
+    N -->|processing_error| C
+    N --> O[Falha no Parecer<br/>Stop and Error]
+
     style C fill:#1a2942,stroke:#4a7ab8,color:#e8eef7
     style L fill:#1a2942,stroke:#4a7ab8,color:#e8eef7
 ```
@@ -27,6 +33,11 @@ O n8n não tem nenhum node de normalização/transformação próprio: a linha q
 já vem com nomes de campo limpos e fixos (trabalho do Apps Script), então o `Gerador de Score` lê o
 `$json` do trigger direto. Um branch antigo de classificação (`Condição Crítica` → `App Crítico`/`App
 Padrão`) foi removido - só produzia um campo `risk_flag` que nenhum node downstream consumia.
+
+As linhas tracejadas são o branch de erro: se qualquer chamada ao Google falhar (cópia do template,
+preenchimento do Doc ou registro do link), o motivo é gravado em `processing_error` na própria linha da
+submissão, no mesmo espírito do `mapping_status` (visível onde as pessoas já olham), e a execução
+continua marcada como falha no log do n8n.
 
 ## Por que a normalização vive fora do n8n
 

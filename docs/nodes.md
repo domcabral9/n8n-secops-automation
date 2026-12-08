@@ -75,13 +75,15 @@ observações data-driven por submissão, em vez de texto fixo repetido em todo 
 do `computeTopRiskFactors` do [`morpheus-beta`](https://github.com/domcabral9/morpheus-beta)
 (`opinion-methodology.util.ts`). Monta também a seção "Respostas Completas" a partir de
 `full_answers_json` (gerado pelo Apps Script), garantindo que nenhuma resposta coletada fica de fora do
-parecer.
+parecer. A criticidade entra no ranking como qualquer outro critério: sendo o de maior peso, é ela que
+costuma aparecer primeiro em "Principais fatores" quando o software é Alto/Crítico.
 
 **Entrada**: a saída de "Gerador de Score".
 
 **Saída**: o item original, mais `technical_opinion` (texto completo do parecer), `full_answers_text`,
-`analysis_status`, e os campos usados como placeholders no Google Doc (`risk_score`, `risk_level`,
-`recommendation`, `probability_score`, `probability_level`, `impact_score`, `impact_level`).
+`analysis_status`, `calculation_error` (vazio quando o cálculo está ok), e os campos usados como
+placeholders no Google Doc (`risk_score`, `risk_level`, `recommendation`, `probability_score`,
+`probability_level`, `impact_score`, `impact_level`).
 
 **Chamado por**: o node "Gerador de Score" no workflow.
 
@@ -90,8 +92,10 @@ parecer.
 Parâmetros de cada um vivem só em `workflows/software-risk-assessment.json` (exportado da instância) -
 não há arquivo fonte separado, então a documentação aqui é a fonte de verdade sobre o que cada um faz.
 
-O workflow tem 6 nodes, todos numa cadeia linear (`Trigger → Gerador de Score → Decisão Técnica →
-Copiar Template → Update a document → Registrar Link do Parecer`). Não há node de normalização/
+O workflow tem 8 nodes: uma cadeia principal de 6 (`Trigger → Gerador de Score → Decisão Técnica →
+Copiar Template → Update a document → Registrar Link do Parecer`) e um branch de erro de 2
+(`Registrar Erro → Falha no Parecer`) que recebe a saída de erro dos 3 nodes que chamam APIs do Google.
+Não há node de normalização/
 transformação no n8n - a linha lida da aba `Normalizado` já vem limpa do Apps Script, o `Gerador de
 Score` lê o `$json` do trigger direto. Um branch antigo de classificação (`Condição Crítica` → `App
 Crítico`/`App Padrão`) foi removido na auditoria de 2026-09-10: só setava um campo `risk_flag` que
@@ -103,3 +107,11 @@ nenhum node consumia.
 | Copiar Template | Google Drive (`copy`) | Copia o Doc-template pra um arquivo novo por submissão, nome dinâmico (`Parecer Técnico - {{app_name}} - {{form_timestamp}}`). |
 | Update a document | Google Docs (`update`) | Find-and-replace de cada `{{campo}}` no Doc recém-copiado, usando `$('Decisão Técnica').item.json.<campo>` explícito (nunca `$json` bare - ver `docs/DEVELOPMENT.md` pro porquê). |
 | Registrar Link do Parecer | Google Sheets (`appendOrUpdate`) | Escreve `parecer_doc_url` de volta na linha correspondente da aba `Normalizado`, casando por `form_timestamp`. |
+| Registrar Erro | Google Sheets (`update`) | Recebe a saída de erro (`onError: continueErrorOutput`) de Copiar Template, Update a document e Registrar Link do Parecer. Grava `processing_error = "FALHA <data> \| <mensagem>"` na linha da submissão, casando `form_timestamp` via `$('Google Sheets Trigger').first()`. Usa `update`, não `appendOrUpdate`: sem linha correspondente ele não faz nada, então nunca cria linha nova (o que redispararia o trigger em loop). |
+| Falha no Parecer | Stop and Error | Roda depois do Registrar Erro e relança a falha, pra execução continuar marcada como erro no log do n8n mesmo com o erro já gravado na planilha. |
+
+**Falha fechada no cálculo**: se o Gerador de Score não conseguir encaixar o score final em nenhuma
+faixa (por exemplo, `NaN` vindo de um dado quebrado), a classificação vira `Revisão Manual Necessária`
+e o parecer avisa explicitamente, em vez de cair na faixa mais favorável. A Decisão Técnica trata cada
+classificação com um caso explícito: uma classificação desconhecida gera texto pedindo revisão manual,
+nunca texto de aprovação.
