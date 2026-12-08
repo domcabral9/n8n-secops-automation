@@ -231,9 +231,11 @@ const avisos = [];
 if (analysis.calculation_error) avisos.push(analysis.calculation_error);
 if (analysis.criticality_review_flag) avisos.push(`Revisar criticidade declarada: ${analysis.criticality_review_flag}`);
 
-const hasIntegrations = answerOr(data.app_integrations).toLowerCase() === 'sim';
+// As opcoes reais do formulario sao "Sim - via <meio>" (ex.: "Sim - via banco
+// de dados"), nao um "Sim" puro - por isso startsWith, nao igualdade.
+const hasIntegrations = answerOr(data.app_integrations).toLowerCase().startsWith('sim');
 const integracoes_texto = hasIntegrations && answerOr(data.app_integrations_details) !== 'Não informado'
-  ? `Sim: ${answerOr(data.app_integrations_details)}`
+  ? `${answerOr(data.app_integrations)}: ${answerOr(data.app_integrations_details)}`
   : answerOr(data.app_integrations);
 
 const dados_protegidos_texto = normalized.personal_data && answerOr(data.data_personal_type) !== 'Não informado'

@@ -201,7 +201,8 @@ switch (recommendation) {
 function checkCriticalityMismatch(raw, normalized) {
   const crit = (normalized.criticality || '').toLowerCase();
   const personalDataSensitive = (raw.data_personal_type || '').toLowerCase().includes('sensíve');
-  const hasIntegrations = (raw.app_integrations || '').trim().toLowerCase() === 'sim';
+  // Opcoes reais do formulario: "Sim - via <meio>", nao "Sim" puro.
+  const hasIntegrations = (raw.app_integrations || '').trim().toLowerCase().startsWith('sim');
 
   if (crit === 'baixa' && (personalDataSensitive || hasIntegrations)) {
     return 'Criticidade declarada como Baixa, mas o software trata dados sensíveis e/ou integra com outros sistemas - revisar classificação.';
