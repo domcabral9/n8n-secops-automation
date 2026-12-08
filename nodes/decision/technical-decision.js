@@ -142,8 +142,7 @@ function buildFullAnswersText(json) {
 
 const full_answers_text = buildFullAnswersText(data.full_answers_json);
 
-let parecer = `
-PARECER TÉCNICO DE AVALIAÇÃO DE SOFTWARE
+let parecer = `PARECER TÉCNICO DE AVALIAÇÃO DE SOFTWARE
 
 Aplicação: ${normalized.app_name}
 Criticidade: ${normalized.criticality}
@@ -189,39 +188,79 @@ if (nao_aplicaveis.length > 0) {
   });
 }
 
-parecer += `\nRecomendação:\n\n`;
-
+let recomendacao_texto;
 switch (analysis.recommendation) {
   case 'Não Homologado':
-    parecer += 'A aplicação apresenta riscos relevantes de segurança e não deve ser homologada até adequação dos controles identificados.';
+    recomendacao_texto = 'A aplicação apresenta riscos relevantes de segurança e não deve ser homologada até a adequação dos controles identificados.';
     break;
 
   case 'Homologado com Ressalvas':
-    parecer += 'A aplicação pode ser homologada mediante avaliação complementar e aceite dos riscos identificados.';
+    recomendacao_texto = 'A aplicação pode ser homologada mediante avaliação complementar e aceite dos riscos identificados.';
     break;
 
   case 'Homologado':
-    parecer += 'A aplicação atende aos critérios mínimos de segurança e pode ser homologada para uso.';
+    recomendacao_texto = 'A aplicação atende aos critérios mínimos de segurança e pode ser homologada para uso.';
     break;
 
   // Falha fechada: classificacao desconhecida/ausente nunca vira texto de
   // aprovacao por padrao.
   default:
-    parecer += 'Não foi possível determinar uma recomendação automática para esta submissão. A avaliação deve ser feita manualmente pelo analista responsável.';
+    recomendacao_texto = 'Não foi possível determinar uma recomendação automática para esta submissão. A avaliação deve ser feita manualmente pelo analista responsável.';
 }
 
-parecer += `
+const aviso_insumo = 'Este parecer é gerado de forma automatizada a partir das respostas do formulário e serve como insumo para a decisão de homologação. A confirmação final, incluindo eventual ajuste da criticidade declarada, cabe ao analista responsável antes da assinatura.';
 
-Este parecer é gerado de forma automatizada a partir das respostas do formulário e serve como insumo
-pra decisão de homologação - a confirmação final, incluindo eventual ajuste da criticidade declarada,
-cabe ao analista responsável antes da assinatura.`;
+parecer += `\nRecomendação:\n\n${recomendacao_texto}\n\n${aviso_insumo}`;
+
+/**
+ * Campos separados pro documento formal do parecer: cada secao do template
+ * recebe o seu pedaco, em vez de um bloco de texto unico. `technical_opinion`
+ * continua existindo como saida interna/log do motor (e o exemplo do README),
+ * mas nao vai pro Doc.
+ */
+function bulletList(items) {
+  return items.length > 0 ? items.map((item) => `- ${item}`).join('\n') : 'Nenhum.';
+}
+
+function answerOr(value) {
+  const text = value === undefined || value === null ? '' : String(value).trim();
+  return text === '' ? 'Não informado' : text;
+}
+
+const avisos = [];
+if (analysis.calculation_error) avisos.push(analysis.calculation_error);
+if (analysis.criticality_review_flag) avisos.push(`Revisar criticidade declarada: ${analysis.criticality_review_flag}`);
+
+const hasIntegrations = answerOr(data.app_integrations).toLowerCase() === 'sim';
+const integracoes_texto = hasIntegrations && answerOr(data.app_integrations_details) !== 'Não informado'
+  ? `Sim: ${answerOr(data.app_integrations_details)}`
+  : answerOr(data.app_integrations);
+
+const dados_protegidos_texto = normalized.personal_data && answerOr(data.data_personal_type) !== 'Não informado'
+  ? `Sim (${answerOr(data.data_personal_type)})`
+  : answerOr(data.data_personal_data);
 
 return [{
   ...data,
 
   technical_opinion: parecer,
   full_answers_text,
-  analysis_status: 'Concluído',
+  // O parecer automatico e insumo, nao decisao: o status so muda quando o
+  // analista revisar e assinar.
+  analysis_status: 'Aguardando revisão do analista',
+
+  principais_fatores: principaisFatores,
+  pontos_positivos_texto: bulletList(pontos_positivos),
+  pontos_atencao_texto: bulletList(pontos_atencao),
+  riscos_criticos_texto: bulletList(riscos_criticos),
+  nao_aplicaveis_texto: bulletList(nao_aplicaveis),
+  avisos_texto: bulletList(avisos),
+  recomendacao_texto,
+  aviso_insumo,
+  integracoes_texto,
+  dados_protegidos_texto,
+  hospedagem_texto: answerOr(data.infra_hosting),
+  controle_perfis_texto: answerOr(data.sec_role_based_access),
 
   risk_score: analysis.risk_score,
   risk_level: analysis.risk_level,

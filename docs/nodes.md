@@ -80,10 +80,16 @@ costuma aparecer primeiro em "Principais fatores" quando o software é Alto/Crí
 
 **Entrada**: a saída de "Gerador de Score".
 
-**Saída**: o item original, mais `technical_opinion` (texto completo do parecer), `full_answers_text`,
-`analysis_status`, `calculation_error` (vazio quando o cálculo está ok), e os campos usados como
-placeholders no Google Doc (`risk_score`, `risk_level`, `recommendation`, `probability_score`,
-`probability_level`, `impact_score`, `impact_level`).
+**Saída**: o item original, mais os campos que preenchem o parecer formal no Google Docs, seção a
+seção: `risk_score`, `risk_level`, `recommendation`, `probability_score`/`probability_level`,
+`impact_score`/`impact_level`, `principais_fatores`, listas prontas `pontos_positivos_texto`,
+`pontos_atencao_texto`, `riscos_criticos_texto`, `nao_aplicaveis_texto` e `avisos_texto` ("Nenhum."
+quando vazias), `recomendacao_texto`, `aviso_insumo`, e respostas do formulário já formatadas
+(`integracoes_texto`, `dados_protegidos_texto`, `hospedagem_texto`, `controle_perfis_texto`, "Não
+informado" quando vazias). `analysis_status` sai sempre como "Aguardando revisão do analista": o
+parecer é insumo, a decisão é humana. `calculation_error` fica vazio quando o cálculo está ok.
+`technical_opinion` continua sendo gerado como saída interna do motor (é o texto dos exemplos do
+README), mas não vai mais pro Doc.
 
 **Chamado por**: o node "Gerador de Score" no workflow.
 
