@@ -7,3 +7,6 @@ node_modules/
 # (inclui o hook de PostToolUse do scripts/check-style.mjs, que passa a
 # valer so nesta maquina; ver docs/DEVELOPMENT.md).
 .claude/
+
+# Backups locais do n8n (contem chave de criptografia e banco): nunca versionar
+backups/

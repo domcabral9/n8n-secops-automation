@@ -72,9 +72,9 @@ Critérios, pesos com referência NIST, faixas, perfis de exemplo e achados conh
 
 ## Evidência real
 
-| Canvas do workflow (execução bem-sucedida) |
+| Canvas do workflow (caminho principal e ramo de erro) |
 | --- |
-| ![Canvas do n8n](./docs/images/n8n-canvas-execucao.jpg) |
+| ![Canvas do n8n](./docs/images/n8n-canvas.jpg) |
 
 Saída interna do motor de risco (texto montado pelo node Decisão Técnica, versão de 2026-09) para uma
 submissão de teste real, com nome fictício e dado de contato genérico de propósito (ver
