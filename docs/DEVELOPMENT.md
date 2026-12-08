@@ -174,6 +174,17 @@ update:workflow --id=<id> --active=true` reativa no banco, mas o próprio comand
 not take effect if n8n is running" - precisa de `docker restart n8n` depois, sempre, mesmo já tendo
 rodado o comando de ativação.
 
+### Importar um export antigo reprocessa submissões (estado do trigger volta junto)
+
+O export do workflow carrega `staticData`, onde o Google Sheets Trigger guarda até onde já leu a aba
+(`lastIndexChecked`, `lastRevision`). Importar um arquivo gerado a partir de um export de horas atrás
+sobrescreve esse estado com o valor antigo, e o trigger passa a tratar como novas as linhas que
+chegaram nesse meio-tempo: gera um parecer duplicado pra cada uma. Aconteceu de verdade (2026-12-08,
+uma submissão de teste ganhou um segundo Doc logo depois de um redeploy). **Antes de importar, exportar
+o workflow ao vivo de novo e copiar o `staticData` atual pro arquivo de deploy.** Pelo mesmo motivo, o
+`workflows/software-risk-assessment.json` versionado vai com `staticData: null`: o estado de polling é
+da instância, não do desenho do pipeline.
+
 ### `$json` dentro de um node é o do node anterior na cadeia, não qualquer node upstream
 
 Depois que um node roda, `$json` dentro do próximo node se refere à saída **desse node imediatamente

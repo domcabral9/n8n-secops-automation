@@ -1171,15 +1171,7 @@
       "availableInMCP": false,
       "timezone": "America/Sao_Paulo"
     },
-    "staticData": {
-      "node:Google Sheets Trigger": {
-        "documentId": "<SPREADSHEET_ID>",
-        "sheetId": 1333426654,
-        "lastIndexChecked": 24,
-        "lastRevision": 161,
-        "lastRevisionLink": "https://docs.google.com/spreadsheets/export?id=<SPREADSHEET_ID>&revision=161&exportFormat=xlsx"
-      }
-    },
+    "staticData": null,
     "meta": {
       "templateCredsSetupCompleted": true
     },
