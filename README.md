@@ -58,6 +58,18 @@ aplicava. A correção suspende a penalidade só quando a hospedagem é "Standal
 "Não"/"Não sei informar" - um software autônomo que realmente tem um desses controles (um gerenciador
 de senhas local com MFA próprio, por exemplo) continua recebendo o crédito normalmente.
 
+### Matriz validada
+
+Todas as 5832 combinações de entrada que o motor lê são avaliadas a cada PR por
+[`scripts/validate-matrix.mjs`](./scripts/validate-matrix.mjs), que checa monotonia (um controle a
+mais nunca piora o resultado, criticidade maior nunca melhora), a falha fechada e casos de borda
+documentados. O heatmap abaixo é gerado pelo mesmo script a partir do motor real:
+
+![Matriz Probabilidade x Impacto](./docs/img/heatmap-probabilidade-impacto.svg)
+
+Critérios, pesos com referência NIST, faixas, perfis de exemplo e achados conhecidos em
+[`docs/methodology.md`](./docs/methodology.md).
+
 ## Evidência real
 
 | Canvas do workflow (execução bem-sucedida) |

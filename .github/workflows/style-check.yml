@@ -28,3 +28,9 @@ jobs:
             exit 0
           fi
           node scripts/check-style.mjs "${FILES[@]}"
+
+      # Valida o motor de risco contra todas as combinações de entrada
+      # (monotonia, fail-closed, casos de borda) - ver docs/methodology.md.
+      # Roda em todo PR, independente de quais arquivos mudaram.
+      - name: Validar matriz do motor de risco
+        run: node scripts/validate-matrix.mjs
