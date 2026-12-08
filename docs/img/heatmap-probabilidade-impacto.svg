@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="660" viewBox="0 0 860 660" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Matriz Probabilidade x Impacto do motor de risco</title>
+<desc id="d">Distribuição dos 512 perfis de entrada distintos por nível de probabilidade e de impacto. Cada célula mostra quantos perfis caem nela, o score médio e quantos saem Homologado, Homologado com Ressalvas e Não Homologado. A cor indica a fração de Não Homologado.</desc>
+<rect x="0" y="0" width="860" height="660" rx="8" fill="#ffffff"/>
+<text x="32" y="40" font-size="20" font-weight="600" fill="#191919">Matriz Probabilidade x Impacto</text>
+<text x="32" y="64" font-size="13" fill="#555555">512 perfis distintos: todas as combinações de criticidade, exposição, dados pessoais, controles e hospedagem.</text>
+<text x="32" y="82" font-size="13" fill="#555555">Gerado por scripts/validate-matrix.mjs a partir do motor real (nodes/risk/risk-score-generator.js).</text>
+<rect x="150" y="108" width="200" height="136" rx="4" fill="#942318"><title>Probabilidade Baixa, Impacto Alto: 40 perfis</title></rect>
+<text x="164" y="136" font-size="16" font-weight="600" fill="#ffffff">40 perfis</text>
+<text x="164" y="158" font-size="13" fill="#ffffff">score médio 2.26</text>
+<text x="164" y="188" font-size="13" fill="#ffffff">Homologado: 0</text>
+<text x="164" y="208" font-size="13" fill="#ffffff">Com Ressalvas: 1</text>
+<text x="164" y="228" font-size="13" fill="#ffffff">Não Homologado: 39</text>
+<rect x="354" y="108" width="200" height="136" rx="4" fill="#8f1f16"><title>Probabilidade Média, Impacto Alto: 50 perfis</title></rect>
+<text x="368" y="136" font-size="16" font-weight="600" fill="#ffffff">50 perfis</text>
+<text x="368" y="158" font-size="13" fill="#ffffff">score médio 1.54</text>
+<text x="368" y="188" font-size="13" fill="#ffffff">Homologado: 0</text>
+<text x="368" y="208" font-size="13" fill="#ffffff">Com Ressalvas: 0</text>
+<text x="368" y="228" font-size="13" fill="#ffffff">Não Homologado: 50</text>
+<rect x="558" y="108" width="200" height="136" rx="4" fill="#8f1f16"><title>Probabilidade Alta, Impacto Alto: 22 perfis</title></rect>
+<text x="572" y="136" font-size="16" font-weight="600" fill="#ffffff">22 perfis</text>
+<text x="572" y="158" font-size="13" fill="#ffffff">score médio 0.76</text>
+<text x="572" y="188" font-size="13" fill="#ffffff">Homologado: 0</text>
+<text x="572" y="208" font-size="13" fill="#ffffff">Com Ressalvas: 0</text>
+<text x="572" y="228" font-size="13" fill="#ffffff">Não Homologado: 22</text>
+<text x="136" y="181" text-anchor="end" font-size="14" font-weight="600" fill="#191919">Alto</text>
+<rect x="150" y="248" width="200" height="136" rx="4" fill="#f7be98"><title>Probabilidade Baixa, Impacto Médio: 94 perfis</title></rect>
+<text x="164" y="276" font-size="16" font-weight="600" fill="#191919">94 perfis</text>
+<text x="164" y="298" font-size="13" fill="#333333">score médio 3.29</text>
+<text x="164" y="328" font-size="13" fill="#333333">Homologado: 33</text>
+<text x="164" y="348" font-size="13" fill="#333333">Com Ressalvas: 40</text>
+<text x="164" y="368" font-size="13" fill="#333333">Não Homologado: 21</text>
+<rect x="354" y="248" width="200" height="136" rx="4" fill="#aa351e"><title>Probabilidade Média, Impacto Médio: 113 perfis</title></rect>
+<text x="368" y="276" font-size="16" font-weight="600" fill="#ffffff">113 perfis</text>
+<text x="368" y="298" font-size="13" fill="#ffffff">score médio 2.54</text>
+<text x="368" y="328" font-size="13" fill="#ffffff">Homologado: 0</text>
+<text x="368" y="348" font-size="13" fill="#ffffff">Com Ressalvas: 15</text>
+<text x="368" y="368" font-size="13" fill="#ffffff">Não Homologado: 98</text>
+<rect x="558" y="248" width="200" height="136" rx="4" fill="#8f1f16"><title>Probabilidade Alta, Impacto Médio: 49 perfis</title></rect>
+<text x="572" y="276" font-size="16" font-weight="600" fill="#ffffff">49 perfis</text>
+<text x="572" y="298" font-size="13" fill="#ffffff">score médio 1.84</text>
+<text x="572" y="328" font-size="13" fill="#ffffff">Homologado: 0</text>
+<text x="572" y="348" font-size="13" fill="#ffffff">Com Ressalvas: 0</text>
+<text x="572" y="368" font-size="13" fill="#ffffff">Não Homologado: 49</text>
+<text x="136" y="321" text-anchor="end" font-size="14" font-weight="600" fill="#191919">Médio</text>
+<rect x="150" y="388" width="200" height="136" rx="4" fill="#fdf0e6"><title>Probabilidade Baixa, Impacto Baixo: 58 perfis</title></rect>
+<text x="164" y="416" font-size="16" font-weight="600" fill="#191919">58 perfis</text>
+<text x="164" y="438" font-size="13" fill="#333333">score médio 4.40</text>
+<text x="164" y="468" font-size="13" fill="#333333">Homologado: 58</text>
+<text x="164" y="488" font-size="13" fill="#333333">Com Ressalvas: 0</text>
+<text x="164" y="508" font-size="13" fill="#333333">Não Homologado: 0</text>
+<rect x="354" y="388" width="200" height="136" rx="4" fill="#fbe1cf"><title>Probabilidade Média, Impacto Baixo: 61 perfis</title></rect>
+<text x="368" y="416" font-size="16" font-weight="600" fill="#191919">61 perfis</text>
+<text x="368" y="438" font-size="13" fill="#333333">score médio 3.61</text>
+<text x="368" y="468" font-size="13" fill="#333333">Homologado: 34</text>
+<text x="368" y="488" font-size="13" fill="#333333">Com Ressalvas: 23</text>
+<text x="368" y="508" font-size="13" fill="#333333">Não Homologado: 4</text>
+<rect x="558" y="388" width="200" height="136" rx="4" fill="#e17949"><title>Probabilidade Alta, Impacto Baixo: 25 perfis</title></rect>
+<text x="572" y="416" font-size="16" font-weight="600" fill="#191919">25 perfis</text>
+<text x="572" y="438" font-size="13" fill="#333333">score médio 3.03</text>
+<text x="572" y="468" font-size="13" fill="#333333">Homologado: 6</text>
+<text x="572" y="488" font-size="13" fill="#333333">Com Ressalvas: 6</text>
+<text x="572" y="508" font-size="13" fill="#333333">Não Homologado: 13</text>
+<text x="136" y="461" text-anchor="end" font-size="14" font-weight="600" fill="#191919">Baixo</text>
+<text x="250" y="546" text-anchor="middle" font-size="14" font-weight="600" fill="#191919">Baixa</text>
+<text x="454" y="546" text-anchor="middle" font-size="14" font-weight="600" fill="#191919">Média</text>
+<text x="658" y="546" text-anchor="middle" font-size="14" font-weight="600" fill="#191919">Alta</text>
+<text x="454" y="570" text-anchor="middle" font-size="13" fill="#555555">Probabilidade de ocorrência (aumenta para a direita)</text>
+<text transform="translate(40 316) rotate(-90)" text-anchor="middle" font-size="13" fill="#555555">Impacto potencial (aumenta para cima)</text>
+<defs><linearGradient id="ramp" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0.000" stop-color="#fdf0e6"/>
+<stop offset="0.333" stop-color="#f4a571"/>
+<stop offset="0.667" stop-color="#d2572a"/>
+<stop offset="1.000" stop-color="#8f1f16"/>
+</linearGradient></defs>
+<text x="150" y="606" font-size="12" fill="#555555">Fração de perfis Não Homologados na célula</text>
+<rect x="150" y="614" width="260" height="12" rx="2" fill="url(#ramp)" stroke="#c2c2c2"/>
+<text x="150" y="642" font-size="12" fill="#555555">0%</text>
+<text x="410" y="642" text-anchor="end" font-size="12" fill="#555555">100%</text>
+<text x="434" y="624" font-size="12" fill="#555555">A classificação final vem do score total, a grade é diagnóstica:</text>
+<text x="434" y="642" font-size="12" fill="#555555">uma mesma célula pode misturar as três classificações.</text>
+</svg>
