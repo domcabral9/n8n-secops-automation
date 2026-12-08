@@ -122,10 +122,7 @@ function describe(p) {
 // Propriedades que o motor atual viola de proposito ou por decisao ainda
 // pendente. Reportadas como VIOLADA (known issue) sem derrubar o CI, a menos
 // que --strict. Ver docs/methodology.md, secao "Achados conhecidos".
-const KNOWN_ISSUES = new Set([
-  'ausente-fail-closed',
-  'ausente-nunca-homologado',
-]);
+const KNOWN_ISSUES = new Set([]);
 
 const results = [];
 function property(id, title, violations, extra = []) {
