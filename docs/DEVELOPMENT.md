@@ -85,8 +85,8 @@ na primeira submissão seguinte confirma se ficou 26/26 (`OK`) ou não (`ATENÇ�
 
 ## Acesso ao ambiente (dev, VM local)
 
-VM VirtualBox (`n8n-poc`), rede bridged (não host-only, de propósito: mais de uma máquina na mesma rede
-física precisa alcançar o mesmo ambiente), IP estático via netplan.
+VM VirtualBox (`n8n-poc`) com duas interfaces: NAT (saída pra internet, o container precisa chamar as
+APIs do Google) e host-only com IP estático via netplan (acesso a partir do host).
 
 ```bash
 ssh n8n-poc                          # alias já configurado em ~/.ssh/config
@@ -95,8 +95,17 @@ docker exec n8n n8n export:workflow --id=<id> --output=/tmp/wf.json
 docker exec n8n cat /tmp/wf.json     # ler o export de dentro do container
 ```
 
-Editor web em `http://<ip-da-vm>:5678`, atrás de HTTP Basic Auth. Sem exposição além da rede local -
-por design, até o ambiente STG resolver a questão de rede corporativa.
+O container publica o editor só em `127.0.0.1:5678` dentro da VM, sem exposição de rede, por design,
+até o ambiente STG resolver a questão de rede corporativa. Pra abrir o editor a partir do host, um
+túnel SSH (deixar o terminal aberto enquanto usa):
+
+```bash
+ssh -N -L 5678:127.0.0.1:5678 n8n-poc   # depois abrir http://localhost:5678
+```
+
+**Fuso horário**: o workflow define `settings.timezone = America/Sao_Paulo`. Sem isso, `$now` nas
+expressões usa o fuso padrão do n8n (`America/New_York`), independente do `TZ` do container, e a data
+de criação do parecer saía 2 horas atrasada.
 
 **Todos os IDs hardcoded neste repositório (planilha, perguntas do formulário, template do Doc, pasta
 do Drive, credenciais OAuth) são específicos deste ambiente de desenvolvimento, não permanentes.**
@@ -164,6 +173,17 @@ testar de novo.**
 update:workflow --id=<id> --active=true` reativa no banco, mas o próprio comando avisa: "Changes will
 not take effect if n8n is running" - precisa de `docker restart n8n` depois, sempre, mesmo já tendo
 rodado o comando de ativação.
+
+### Importar um export antigo reprocessa submissões (estado do trigger volta junto)
+
+O export do workflow carrega `staticData`, onde o Google Sheets Trigger guarda até onde já leu a aba
+(`lastIndexChecked`, `lastRevision`). Importar um arquivo gerado a partir de um export de horas atrás
+sobrescreve esse estado com o valor antigo, e o trigger passa a tratar como novas as linhas que
+chegaram nesse meio-tempo: gera um parecer duplicado pra cada uma. Aconteceu de verdade (2026-12-08,
+uma submissão de teste ganhou um segundo Doc logo depois de um redeploy). **Antes de importar, exportar
+o workflow ao vivo de novo e copiar o `staticData` atual pro arquivo de deploy.** Pelo mesmo motivo, o
+`workflows/software-risk-assessment.json` versionado vai com `staticData: null`: o estado de polling é
+da instância, não do desenho do pipeline.
 
 ### `$json` dentro de um node é o do node anterior na cadeia, não qualquer node upstream
 

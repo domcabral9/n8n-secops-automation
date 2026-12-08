@@ -64,8 +64,11 @@ de senhas local com MFA próprio, por exemplo) continua recebendo o crédito nor
 | --- |
 | ![Canvas do n8n](./docs/images/n8n-canvas-execucao.jpg) |
 
-Parecer gerado por uma submissão de teste real (nome fictício, dado de contato genérico de propósito -
-ver [`docs/demo-data-checklist.md`](./docs/demo-data-checklist.md)):
+Saída interna do motor de risco (texto montado pelo node Decisão Técnica, versão de 2026-09) para uma
+submissão de teste real, com nome fictício e dado de contato genérico de propósito (ver
+[`docs/demo-data-checklist.md`](./docs/demo-data-checklist.md)). O documento que o solicitante recebe é
+o parecer formal no Google Docs, onde essas mesmas informações aparecem distribuídas nas seções do
+documento:
 
 ```
 PARECER TÉCNICO DE AVALIAÇÃO DE SOFTWARE
@@ -98,11 +101,11 @@ Recomendação:
 A aplicação pode ser homologada mediante avaliação complementar e aceite dos riscos identificados.
 ```
 
-O parecer completo (gerado no Google Doc real) inclui também uma seção com todas as 27 respostas do
-formulário agrupadas por categoria - não só o subconjunto usado no cálculo de risco acima.
+O parecer formal também traz, como anexo, todas as 27 respostas do formulário agrupadas por categoria,
+inclusive as que não entram no cálculo de risco.
 
-Segundo exemplo real, mostrando a isenção de software standalone em ação (submissão real, disparada
-automaticamente pelo formulário, sem nenhum clique manual):
+Segundo exemplo de saída interna do motor, mostrando a isenção de software standalone em ação
+(submissão real, disparada automaticamente pelo formulário, sem nenhum clique manual):
 
 ```
 PARECER TÉCNICO DE AVALIAÇÃO DE SOFTWARE

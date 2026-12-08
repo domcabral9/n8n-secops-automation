@@ -141,8 +141,16 @@ function weightedAverageRisk(items) {
   return weightedSum / totalWeight;
 }
 
+// Falha fechada: score fora de qualquer faixa (NaN por um campo quebrado, por
+// exemplo) nunca cai numa classificacao favoravel por padrao - vira revisao
+// manual explicita, e o parecer avisa. Antes, o fallback era a ultima faixa
+// (a mais favoravel), ou seja, um erro silencioso no calculo virava aprovacao.
+const MANUAL_REVIEW = 'Revisão Manual Necessária';
+const UNDETERMINED = 'Indeterminado';
+
 function findLevel(bands, score) {
-  return bands.find((band) => score >= band.min && score <= band.max) || bands[bands.length - 1];
+  if (!Number.isFinite(score)) return null;
+  return bands.find((band) => score >= band.min && score <= band.max) || null;
 }
 
 const probabilityItems = RISK_CRITERIA.filter((c) => c.dimension === 'PROBABILITY');
@@ -156,9 +164,16 @@ const probability_score = Number(clamp(5 - probability_risk, 0, 5).toFixed(2));
 const impact_score = Number(clamp(5 - impact_risk, 0, 5).toFixed(2));
 const risk_score = Number(clamp(5 - total_risk, 0, 5).toFixed(2));
 
-const probability_level = findLevel(PROBABILITY_LEVELS, probability_score).id;
-const impact_level = findLevel(IMPACT_LEVELS, impact_score).id;
-const recommendation = findLevel(CLASSIFICATIONS, risk_score).id;
+const probabilityBand = findLevel(PROBABILITY_LEVELS, probability_score);
+const impactBand = findLevel(IMPACT_LEVELS, impact_score);
+const classificationBand = findLevel(CLASSIFICATIONS, risk_score);
+
+const probability_level = probabilityBand ? probabilityBand.id : UNDETERMINED;
+const impact_level = impactBand ? impactBand.id : UNDETERMINED;
+const recommendation = classificationBand ? classificationBand.id : MANUAL_REVIEW;
+const calculation_error = classificationBand
+  ? ''
+  : `Score final fora de qualquer faixa de classificação (valor calculado: ${risk_score}) - o cálculo precisa ser revisado antes de qualquer decisão.`;
 
 let risk_level;
 switch (recommendation) {
@@ -168,8 +183,11 @@ switch (recommendation) {
   case 'Homologado com Ressalvas':
     risk_level = 'Médio';
     break;
-  default:
+  case 'Homologado':
     risk_level = 'Baixo';
+    break;
+  default:
+    risk_level = UNDETERMINED;
 }
 
 /**
@@ -183,7 +201,8 @@ switch (recommendation) {
 function checkCriticalityMismatch(raw, normalized) {
   const crit = (normalized.criticality || '').toLowerCase();
   const personalDataSensitive = (raw.data_personal_type || '').toLowerCase().includes('sensíve');
-  const hasIntegrations = (raw.app_integrations || '').trim().toLowerCase() === 'sim';
+  // Opcoes reais do formulario: "Sim - via <meio>", nao "Sim" puro.
+  const hasIntegrations = (raw.app_integrations || '').trim().toLowerCase().startsWith('sim');
 
   if (crit === 'baixa' && (personalDataSensitive || hasIntegrations)) {
     return 'Criticidade declarada como Baixa, mas o software trata dados sensíveis e/ou integra com outros sistemas - revisar classificação.';
@@ -217,7 +236,8 @@ return [{
     probability_level,
     impact_score,
     impact_level,
-    criticality_review_flag
+    criticality_review_flag,
+    calculation_error
   },
 
   debug_score
