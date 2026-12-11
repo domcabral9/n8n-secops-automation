@@ -3,8 +3,8 @@
 Automação de homologação de risco de software para um processo corporativo real: um Google Forms
 que qualquer área da empresa usa pra pedir a adoção de um novo software vira, sem trabalho manual, um
 parecer técnico completo, um por submissão. Construído sozinho por um analista de Segurança da
-Informação, ainda em ambiente de desenvolvimento (a adoção oficial depende de infraestrutura que a
-empresa ainda vai disponibilizar), projeto irmão de outro projeto pessoal do mesmo autor sobre o mesmo
+Informação e em produção no ambiente corporativo desde a versão 1.1, projeto irmão de outro projeto
+pessoal do mesmo autor sobre o mesmo
 problema de risco-homologação, em stack e contexto completamente diferentes: aqui é n8n Community +
 Google Workspace sobre um processo corporativo já em uso, lá é uma plataforma full-stack construída do
 zero como projeto educacional.
@@ -22,6 +22,9 @@ zero como projeto educacional.
 4. Gera um parecer técnico completo - inclusive as observações são calculadas a partir da contribuição
    real de cada critério pra aquela submissão específica, não texto fixo repetido em todo parecer - num
    Google Doc novo por submissão, copiado de um template, com o link registrado de volta na planilha.
+5. Registra o resultado de cada submissão na própria planilha (`SUCESSO` ou `FALHA`, com data, versão
+   e motivo), onde quem acompanha o processo já olha. Várias submissões chegando juntas são
+   processadas uma a uma, e a falha de uma não interrompe as outras.
 
 ## O problema que resolve
 
@@ -72,9 +75,13 @@ Critérios, pesos com referência NIST, faixas, perfis de exemplo e achados conh
 
 ## Evidência real
 
-| Canvas do workflow (caminho principal e ramo de erro) |
+| Canvas da versão 1.1 em produção: duas submissões na mesma consulta, as duas com parecer gerado |
 | --- |
-| ![Canvas do n8n](./docs/images/n8n-canvas.jpg) |
+| ![Canvas do n8n, versão 1.1](./docs/images/n8n-canvas-v1.1.jpg) |
+
+O caminho principal vai do trigger ao registro do link na planilha. As saídas de erro de todos os
+nodes da cadeia levam ao `Registrar Erro`, que grava a falha na linha da submissão; se a falha for no
+preenchimento do Doc, o `Remover Cópia Órfã` manda a cópia incompleta pra lixeira do Drive.
 
 Saída interna do motor de risco (texto montado pelo node Decisão Técnica, versão de 2026-09) para uma
 submissão de teste real, com nome fictício e dado de contato genérico de propósito (ver
@@ -157,7 +164,8 @@ Diagrama completo do pipeline (formulário → normalização → score → pare
 
 ## Stack
 
-n8n Community Edition (self-hosted, Docker), Google Forms/Sheets/Docs/Drive, Google Apps Script.
+n8n (self-hosted, Docker), Google Forms/Sheets/Docs/Drive, Google Apps Script. Em produção, a
+autenticação no Google é feita por Service Account, sem depender da sessão de uma pessoa.
 Detalhes completos, estrutura do repositório e como acessar o ambiente em
 [`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md).
 
@@ -173,10 +181,17 @@ n8n-secops-automation/
 
 ## Status
 
-Lógica core (normalização, score, parecer) reescrita e validada de ponta a ponta contra o formulário
-real, incluindo o caminho totalmente automático (submissão real → parecer gerado, sem clique manual).
-Ambiente ainda é uma VM de desenvolvimento local - próximo marco de infraestrutura depende da empresa
-disponibilizar um ambiente de homologação na nuvem corporativa.
+**Versão 1.1, em produção** ([PR #14](https://github.com/domcabral9/n8n-secops-automation/pull/14)).
+A versão fica carimbada no código dos nodes e em cada registro de resultado na planilha.
+
+Dois ambientes:
+
+- **STG**: VM local com formulário, planilha e template próprios, onde toda mudança é validada
+  primeiro, inclusive com falhas forçadas de propósito.
+- **PRD**: ambiente corporativo. O workflow de PRD é gerado a partir do que passou no STG, trocando
+  só IDs e credencial; os IDs corporativos ficam fora deste repositório.
+
+Pendente: validação do projeto pelo comitê interno que avalia soluções com IA.
 
 ## Contato
 
