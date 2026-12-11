@@ -15,7 +15,14 @@
  * Impacto sao so diagnostico - nao ha regra de piso cruzando as duas; a
  * classificacao final vem de uma faixa unica sobre o score total, igual ao
  * morpheus-beta em runtime (a grade Probabilidade x Impacto la e so visual).
+ *
+ * Versão 1.1 (PR #14: https://github.com/domcabral9/n8n-secops-automation/pull/14).
+ * Modo do node no n8n: "Run Once for Each Item". Cada linha da aba Normalizado
+ * é processada separadamente e o node retorna um objeto (não uma lista).
  */
+
+// Versão do workflow, gravada em cada saída (campo workflow_version).
+const WORKFLOW_VERSION = '1.1';
 
 const raw = $json;
 
@@ -255,8 +262,10 @@ const debug_score = {
   total_risk
 };
 
-return [{
+return {
   ...raw,
+
+  workflow_version: WORKFLOW_VERSION,
 
   normalized,
 
@@ -275,4 +284,4 @@ return [{
   },
 
   debug_score
-}];
+};

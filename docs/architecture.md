@@ -17,13 +17,15 @@ flowchart TD
     J -->|parecer + score + classificacao| K[Copiar Template<br/>Google Drive]
     K -->|novo Doc por submissao| L[Update a document<br/>Google Docs - replaceAll]
     L --> M[Registrar Link do Parecer<br/>Google Sheets - appendOrUpdate]
-    M -->|parecer_doc_url| C
+    M -->|parecer_doc_url +<br/>processing_status SUCESSO| C
 
-    K -.->|erro| N[Registrar Erro<br/>Google Sheets - update]
+    I -.->|erro| N[Registrar Erro<br/>Google Sheets - update]
+    J -.->|erro| N
+    K -.->|erro| N
     L -.->|erro| N
     M -.->|erro| N
-    N -->|processing_error| C
-    N --> O[Falha no Parecer<br/>Stop and Error]
+    L -.->|erro| O[Remover Cópia Órfã<br/>Google Drive - lixeira]
+    N -->|processing_status FALHA| C
 
     style C fill:#1a2942,stroke:#4a7ab8,color:#e8eef7
     style L fill:#1a2942,stroke:#4a7ab8,color:#e8eef7
@@ -34,10 +36,21 @@ já vem com nomes de campo limpos e fixos (trabalho do Apps Script), então o `G
 `$json` do trigger direto. Um branch antigo de classificação (`Condição Crítica` → `App Crítico`/`App
 Padrão`) foi removido - só produzia um campo `risk_flag` que nenhum node downstream consumia.
 
-As linhas tracejadas são o branch de erro: se qualquer chamada ao Google falhar (cópia do template,
-preenchimento do Doc ou registro do link), o motivo é gravado em `processing_error` na própria linha da
-submissão, no mesmo espírito do `mapping_status` (visível onde as pessoas já olham), e a execução
-continua marcada como falha no log do n8n.
+Cada linha da aba `Normalizado` é processada separadamente (os nodes de código rodam em modo "Run
+Once for Each Item"): se várias submissões chegarem na mesma consulta do trigger, todas geram parecer,
+e a falha de uma não derruba as outras.
+
+Toda submissão termina com um registro na coluna `processing_status` da própria linha, no mesmo
+espírito do `mapping_status` (visível onde as pessoas já olham):
+
+- `SUCESSO <data> | v1.1`, gravado junto com o `parecer_doc_url`;
+- `FALHA <data> | v1.1 | <motivo>`, gravado pelo branch de erro (linhas tracejadas) quando qualquer
+  etapa falha: cálculo do score, montagem do parecer, cópia do template, preenchimento do Doc ou
+  registro do link.
+
+Se a falha for no preenchimento do Doc, a cópia recém-criada (que ficaria com os placeholders crus) vai
+pra lixeira do Drive. A execução no n8n termina como sucesso, de propósito: o histórico de sucesso e
+falha fica na planilha, sem depender de quem tem acesso ao log do n8n.
 
 ## Por que a normalização vive fora do n8n
 

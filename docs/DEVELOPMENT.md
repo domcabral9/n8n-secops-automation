@@ -107,11 +107,15 @@ ssh -N -L 5678:127.0.0.1:5678 n8n-poc   # depois abrir http://localhost:5678
 expressões usa o fuso padrão do n8n (`America/New_York`), independente do `TZ` do container, e a data
 de criação do parecer saía 2 horas atrasada.
 
+**Ambientes**: **STG** é esta VM local, com planilha, formulário, template e pasta pessoais; é onde
+toda mudança é validada primeiro. **PRD** é o ambiente corporativo, com autenticação por Service
+Account e IDs próprios, fora deste repositório. O workflow de PRD é gerado a partir do validado em STG,
+trocando só IDs e credencial.
+
 **Todos os IDs hardcoded neste repositório (planilha, perguntas do formulário, template do Doc, pasta
-do Drive, credenciais OAuth) são específicos deste ambiente de desenvolvimento, não permanentes.**
-Numa migração futura pro ambiente STG da empresa (VM local → nuvem corporativa), espera-se que a maioria
-mude - especialmente se o Form for recriado em vez de só copiado (todo item ganha um ID interno novo).
-Não tratar nenhum desses valores como fixo sem confirmar que o ambiente não mudou desde a última vez.
+do Drive, credenciais OAuth) são específicos do STG, não permanentes.** Se o Form for recriado em vez de
+só copiado, todo item ganha um ID interno novo. Não tratar nenhum desses valores como fixo sem
+confirmar que o ambiente não mudou desde a última vez.
 
 ## Fluxo de PR
 

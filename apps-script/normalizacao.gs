@@ -99,12 +99,13 @@ var SECTION_GROUPS = [
 // 'reprocessar' comeca sempre vazio - e' o analista quem marca 'Sim' direto
 // na planilha depois de corrigir algum campo (ex.: criticidade declarada
 // errada), pra pedir um recalculo sem duplicar a submissao. Ver
-// docs/DEVELOPMENT.md, secao de reprocessamento. 'processing_error' tambem
-// comeca vazio - quem escreve e o branch de erro do n8n (node "Registrar
-// Erro") quando uma chamada ao Google falha no meio do pipeline.
+// docs/DEVELOPMENT.md, secao de reprocessamento. 'processing_status'
+// tambem comeca vazio - quem escreve e o n8n, uma vez por submissao:
+// 'SUCESSO <data> | v<versao>' (node "Registrar Link do Parecer") ou
+// 'FALHA <data> | v<versao> | <motivo>' (node "Registrar Erro").
 var OUTPUT_COLUMNS = ['form_timestamp', 'form_email', 'mapping_status']
   .concat(Object.keys(FIELD_LABELS))
-  .concat(['full_answers_json', 'parecer_doc_url', 'reprocessar', 'processing_error']);
+  .concat(['full_answers_json', 'parecer_doc_url', 'reprocessar', 'processing_status']);
 
 function onFormSubmit(e) {
   var answers = {};
@@ -124,7 +125,7 @@ function onFormSubmit(e) {
     if (column === 'mapping_status') return mappingStatus;
     if (column === 'full_answers_json') return JSON.stringify(fullAnswers);
     if (column === 'parecer_doc_url') return '';
-    if (column === 'processing_error') return '';
+    if (column === 'processing_status') return '';
     return answers[column] || '';
   });
 
