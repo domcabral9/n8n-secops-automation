@@ -26,8 +26,13 @@ const ENGINE_PATH = fileURLToPath(new URL('../nodes/risk/risk-score-generator.js
 const ENGINE_CODE = readFileSync(ENGINE_PATH, 'utf8');
 const engine = new Function('$json', ENGINE_CODE);
 
+// O node retorna um objeto (modo "Run Once for Each Item"); aceita lista por compatibilidade.
+function firstItem(out) {
+  return Array.isArray(out) ? out[0] : out;
+}
+
 function run(input) {
-  return engine(input)[0].analysis;
+  return firstItem(engine(input)).analysis;
 }
 
 // ---------------------------------------------------------------------------
@@ -212,7 +217,7 @@ const rank = (a) => BANDS.indexOf(a.recommendation);
   } else {
     const broken = new Function('$json', ENGINE_CODE.replace(anchor, `${anchor} return NaN;`));
     for (const p of effectiveProfiles) {
-      const a = broken(p)[0].analysis;
+      const a = firstItem(broken(p)).analysis;
       if (a.recommendation !== MANUAL_REVIEW || a.risk_level !== UNDETERMINED || !a.calculation_error) {
         v.push(`${describe(p)} -> ${a.recommendation}`);
       }

@@ -10,7 +10,14 @@
  * preenchido campo a campo): registro formal, frases completas, sem quebras
  * de linha soltas no início ou no fim de cada campo, e a mesma terminologia
  * da seção "Metodologia de Avaliação Técnica" do template.
+ *
+ * Versão 1.1 (PR #14: https://github.com/domcabral9/n8n-secops-automation/pull/14).
+ * Modo do node no n8n: "Run Once for Each Item". Cada linha da aba Normalizado
+ * é processada separadamente e o node retorna um objeto (não uma lista).
  */
+
+// Versão do workflow, gravada em cada saída (campo workflow_version).
+const WORKFLOW_VERSION = '1.1';
 
 const data = $json;
 
@@ -300,8 +307,10 @@ const dados_protegidos_texto = normalized.personal_data && answerOr(data.data_pe
   ? `Sim. Tipo de dado tratado: ${answerOr(data.data_personal_type)}`
   : answerOr(data.data_personal_data);
 
-return [{
+return {
   ...data,
+
+  workflow_version: WORKFLOW_VERSION,
 
   technical_opinion: parecer,
   full_answers_text,
@@ -332,4 +341,4 @@ return [{
   impact_level: analysis.impact_level,
   criticality_review_flag: analysis.criticality_review_flag,
   calculation_error: analysis.calculation_error
-}];
+};

@@ -111,8 +111,11 @@ não há arquivo fonte separado, então a documentação aqui é a fonte de verd
 
 O workflow tem 8 nodes: uma cadeia principal de 6 (`Trigger → Gerador de Score → Decisão Técnica →
 Copiar Template → Update a document → Registrar Link do Parecer`) e um branch de erro de 2
-(`Registrar Erro → Falha no Parecer`) que recebe a saída de erro dos 3 nodes que chamam APIs do Google.
-Não há node de normalização/
+(`Registrar Erro` e `Remover Cópia Órfã`). O `Registrar Erro` recebe a saída de erro dos outros 5
+nodes da cadeia (os 2 de código e os 3 que chamam APIs do Google). Desde a versão 1.1 cada linha é
+processada separadamente: os nodes de código rodam em modo "Run Once for Each Item" e retornam um
+objeto, não uma lista. No modo "Run Once for All Items", `$json` é sempre o primeiro item, então
+várias linhas na mesma consulta do trigger geravam parecer só pra primeira. Não há node de normalização/
 transformação no n8n - a linha lida da aba `Normalizado` já vem limpa do Apps Script, o `Gerador de
 Score` lê o `$json` do trigger direto. Um branch antigo de classificação (`Condição Crítica` → `App
 Crítico`/`App Padrão`) foi removido na auditoria de 2026-09-10: só setava um campo `risk_flag` que
@@ -120,12 +123,17 @@ nenhum node consumia.
 
 | Node | Tipo | O que faz |
 |---|---|---|
-| Google Sheets Trigger | `googleSheetsTrigger` | Faz polling na aba `Normalizado`, dispara em `rowAdded`. |
+| Google Sheets Trigger | `googleSheetsTrigger` | Consulta a aba `Normalizado` a cada 5 minutos e dispara em `rowAdded`. Uma consulta pode trazer várias linhas de uma vez. |
 | Copiar Template | Google Drive (`copy`) | Copia o Doc-template pra um arquivo novo por submissão, nome dinâmico (`Parecer Técnico - {{app_name}} - {{form_timestamp}}`). |
 | Update a document | Google Docs (`update`) | Find-and-replace de cada `{{campo}}` no Doc recém-copiado, usando `$('Decisão Técnica').item.json.<campo>` explícito (nunca `$json` bare - ver `docs/DEVELOPMENT.md` pro porquê). |
-| Registrar Link do Parecer | Google Sheets (`appendOrUpdate`) | Escreve `parecer_doc_url` de volta na linha correspondente da aba `Normalizado`, casando por `form_timestamp`. |
-| Registrar Erro | Google Sheets (`update`) | Recebe a saída de erro (`onError: continueErrorOutput`) de Copiar Template, Update a document e Registrar Link do Parecer. Grava `processing_error = "FALHA <data> \| <mensagem>"` na linha da submissão, casando `form_timestamp` via `$('Google Sheets Trigger').first()`. Usa `update`, não `appendOrUpdate`: sem linha correspondente ele não faz nada, então nunca cria linha nova (o que redispararia o trigger em loop). |
-| Falha no Parecer | Stop and Error | Roda depois do Registrar Erro e relança a falha, pra execução continuar marcada como erro no log do n8n mesmo com o erro já gravado na planilha. |
+| Registrar Link do Parecer | Google Sheets (`appendOrUpdate`) | Escreve `parecer_doc_url` e `processing_status = "SUCESSO <data> \| v1.1"` de volta na linha correspondente da aba `Normalizado`, casando por `form_timestamp`. |
+| Registrar Erro | Google Sheets (`update`) | Recebe a saída de erro (`onError: continueErrorOutput`) de Gerador de Score, Decisão Técnica, Copiar Template, Update a document e Registrar Link do Parecer. Grava `processing_status = "FALHA <data> \| v1.1 \| <mensagem>"` na linha da submissão, casando `form_timestamp` via `$('Google Sheets Trigger').item` (o item da própria linha que falhou, não o primeiro da execução). Usa `update`, não `appendOrUpdate`: sem linha correspondente ele não faz nada, então nunca cria linha nova (o que redispararia o trigger em loop). |
+| Remover Cópia Órfã | Google Drive (`deleteFile`, `deletePermanently: false`) | Recebe a saída de erro do Update a document e manda pra lixeira do Drive a cópia recém-criada, que ficaria com os placeholders crus. `onError: continueRegularOutput`: se a remoção falhar, o erro original continua registrado pelo Registrar Erro. |
+
+A execução no n8n termina como sucesso mesmo quando uma linha falha, de propósito: o histórico de
+sucesso e falha de cada submissão fica na coluna `processing_status` da planilha. A versão do workflow
+(`1.1`) está carimbada no cabeçalho dos dois arquivos em `nodes/`, na constante `WORKFLOW_VERSION` (que
+sai no campo `workflow_version` de cada item) e no texto do `processing_status`.
 
 **Falha fechada no cálculo**: se o Gerador de Score não conseguir encaixar o score final em nenhuma
 faixa (por exemplo, `NaN` vindo de um dado quebrado), a classificação vira `Revisão Manual Necessária`
